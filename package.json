@@ -1,0 +1,31 @@
+{
+  "name": "life-imitates-art",
+  "version": "1.0.0",
+  "description": "Poseer voor de webcam en vind een schilderij met dezelfde houding. Gebouwd rond TensorFlow.js.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Julian Van Deynse",
+  "scripts": {
+    "start": "node server.js",
+    "schilderijen": "node scripts/haal-schilderijen.js",
+    "analyseer": "node scripts/analyseer.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@tensorflow-models/coco-ssd": "^2.2.3",
+    "@tensorflow-models/mobilenet": "^2.1.1",
+    "@tensorflow/tfjs-backend-cpu": "^4.22.0",
+    "@tensorflow/tfjs-backend-wasm": "^4.22.0",
+    "@tensorflow/tfjs-converter": "^4.22.0",
+    "@tensorflow/tfjs-core": "^4.22.0",
+    "sharp": "^0.34.0"
+  }
+}
