@@ -6,9 +6,16 @@ Alles draait op **TensorFlow.js**, in je eigen browser. Je camerabeeld wordt ner
 
 Klik op **Houd vast** en je kunt je pose bewaren. Ze krijgt dan een eigen pagina die **webmentions** kan versturen en ontvangen, en ze verschijnt in de **RSS-feed** (`/rss.xml`).
 
-Project voor het vak *Web Topics*. Het vertrekt van de TensorFlow.js-workshop (`../Project/workshop/tensorflowjs`), vooral oefening 5 (*Strike a pose*) en 6 (*Painting search*).
+Project voor het vak *Web Topics* (Odisee). Het vertrekt van mijn eigen TensorFlow.js-workshop, vooral oefening 5 (*Strike a pose*) en 6 (*Painting search*).
 
-## Twee pagina's
+| Wat | Adres |
+|---|---|
+| **Live site** | https://wtproject.julianvandeynse.ikdoeict.be |
+| **Fediverse-account** | `@museum@wtproject.julianvandeynse.ikdoeict.be` (zoek het in Mastodon) |
+| **Tweede site met webmentions** | https://webmention.julianvandeynse.ikdoeict.be |
+| **RSS-feed** | https://wtproject.julianvandeynse.ikdoeict.be/rss.xml |
+
+## Drie pagina's
 
 | Pagina | Wat je doet | TensorFlow.js |
 |---|---|---|
@@ -42,6 +49,29 @@ De schilderijen en hun tags staan al in `public/data/schilderijen.json` en `publ
 npm run schilderijen   # 1. Wikidata: de 800 bekendste schilderijen met mensen + afbeeldingen (ongeveer 20 min)
 npm run analyseer      # 2. TensorFlow.js bekijkt ze en kiest er 250 (ongeveer 20 min)
 ```
+
+## Online zetten (Plesk)
+
+Zo draait de live site: op Plesk, met Phusion Passenger achter nginx.
+
+1. **Git**: koppel deze repo bij *Git* (branch `main`) en laat ze automatisch uitrollen naar de **hoofdmap** van het domein, bv. `/wtproject.julianvandeynse.ikdoeict.be`. Niet naar `/public`: dan komt de hele repo in de publieke map terecht.
+2. **Node.js**: zet bij *Node.js* deze instellingen:
+
+   | Instelling | Waarde |
+   |---|---|
+   | Node.js-versie | 20 of nieuwer |
+   | Application root | de hoofdmap van het domein |
+   | Document root | de map `public` daarin |
+   | Application mode | `production` |
+   | Application startup file | `.plesk.startup.cjs` (zie stap 3) |
+
+3. **Opstartbestand**: `server.js` is een ES-module die bij het opstarten wacht met `await`. Passenger kan zo'n bestand niet rechtstreeks starten, daarom zet Plesk er een klein CommonJS-bestand voor: `.plesk.startup.cjs`. Plesk maakt dat bestand zelf met **Auto-configure**. Het staat niet in Git, dus het kan verdwijnen als je de uitrol verandert. Meldt Plesk *"the startup file doesn't exist"* en geeft de site `503`, klik dan opnieuw op **Auto-configure**.
+4. **Omgevingsvariabelen**: zet bij *Environment* `BASE_URL` (zonder `/` op het einde), `ADMIN_PASSWORD` als *secret* en eventueel `WEBMENTION_SITE`. Zie de tabel bij *Starten*.
+5. Klik op **NPM install** en daarna op **Restart App**.
+6. **Opslag**: bewaarde poses, foto's, webmentions en de sleutels van het fediverse-account staan in `opslag/`, naast `server.js`. Die map staat niet in Git. Maak er een back-up van voor je iets aan de uitrol verandert: verlies je de sleutels, dan moeten je volgers het account opnieuw volgen.
+7. **Controleren**: open `/`, `/zoeken.html`, `/poses`, `/rss.xml` en `/fediverse`. Geeft alles `503`, dan start de app niet: kijk bij *Logs* of op het dashboard van *Node.js*. De server laat browsers bestanden een uur bewaren, dus herlaad na een update met **Ctrl+F5**.
+
+De server vertrouwt alleen de proxy op dezelfde machine (`trust proxy` op `loopback`). Zo kent hij het echte https-adres en het IP-adres van de bezoeker, en werken de limieten per bezoeker.
 
 ## Hoe het werkt
 
