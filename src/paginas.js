@@ -22,7 +22,7 @@ function pagina({ titel, beschrijving = '', inhoud, kop = '', donker = false, hu
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="/css/stijl.css">
+  <link rel="stylesheet" href="/css/styles.css">
   ${RSS_LINK}
   ${kop}
 </head>

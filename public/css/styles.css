@@ -4,7 +4,7 @@
   --inkt: #1d1a16;
   --zacht: #6b6358;
   --lijn: #d8cfbf;
-  --accent: #c8442b;
+  --accent: #b53c25;
   --accent-inkt: #fff;
   --goud: #b8955a;
   --radius: 10px;
@@ -26,6 +26,15 @@ body.donker {
 }
 
 * { box-sizing: border-box; }
+
+.voor-schermlezer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
 
 body {
   margin: 0;
@@ -260,7 +269,7 @@ select {
 .lijst.nieuw .doek img { animation: verschijn 0.5s ease-out; }
 @keyframes verschijn { from { opacity: 0.2; filter: blur(6px); } }
 .lijst figcaption { margin-top: 1rem; }
-.lijst h1 {
+.lijst h2 {
   font-family: var(--serif);
   font-weight: 600;
   font-size: clamp(1.5rem, 2.6vw, 2.2rem);

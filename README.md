@@ -222,7 +222,7 @@ Zo staan de drie vormen van "Linked Data" naast elkaar: microformats2 voor het I
 
 ```
 public/
-  index.html, zoeken.html, 404.html, css/stijl.css, icoon.svg
+  index.html, zoeken.html, 404.html, css/styles.css, icoon.svg
   js/pose.js      houdingen benoemen en omzetten naar getallen (browser, scripts en tests)
   js/match.js     alle figuren tegelijk vergelijken met tf.matMul
   js/wisselaar.js het schilderij rustig laten wisselen
