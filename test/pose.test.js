@@ -76,3 +76,22 @@ test('handen aan het hoofd, zoals De Schreeuw', () => {
   const schreeuw = maak({ ...LIJF, left_elbow: [400, 260], right_elbow: [240, 260], left_wrist: [345, 150], right_wrist: [295, 150] });
   assert.equal(houdingNaam(schreeuw), 'handen aan het hoofd');
 });
+
+test('nieuwe houdingen krijgen de juiste naam, ook in spiegelbeeld', () => {
+  const gevallen = {
+    'hand aan het hoofd': maak({ ...LIJF, ...R_OMLAAG, left_elbow: [400, 220], left_wrist: [345, 150] }),
+    'armen gekruist': maak({ ...LIJF, left_elbow: [390, 280], left_wrist: [285, 270], right_elbow: [250, 280], right_wrist: [355, 270] }),
+    'hand in de zij': maak({ ...LIJF, ...R_OMLAAG, left_elbow: [440, 290], left_wrist: [370, 355] }),
+    'hand op de borst': maak({ ...LIJF, ...L_OMLAAG, right_elbow: [250, 300], right_wrist: [330, 250] }),
+    knielend: maak({ ...LIJF, ...L_OMLAAG, ...R_OMLAAG, left_knee: [365, 450], left_ankle: [300, 460], right_knee: [275, 450], right_ankle: [340, 460] }),
+    'hoofd schuin': maak({ ...LIJF, ...L_OMLAAG, ...R_OMLAAG, left_eye: [345, 120], right_eye: [300, 140] }),
+  };
+  for (const [naam, kp] of Object.entries(gevallen)) {
+    assert.equal(houdingNaam(kp), naam, naam);
+    assert.equal(houdingNaam(spiegel(kp)), naam, `${naam} gespiegeld`);
+  }
+});
+
+test('gewoon staan geeft geen van de nieuwe houdingen', () => {
+  for (const kp of [OMLAAG, spiegel(OMLAAG)]) assert.deepEqual(houdingNamen(kp), ['staand']);
+});

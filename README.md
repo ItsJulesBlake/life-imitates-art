@@ -82,9 +82,9 @@ const som = Q.matMul(F, false, true);       // jouw richtingen x die van alle fi
 const gedeeld = Qz.matMul(Fz, false, true); // welke ledematen bij allebei te zien zijn
 ```
 
-Armen tellen dubbel, want die zeggen het meest over een pose. Een figuur in spiegelbeeld telt ook. Bij een groep krijgt elke persoon een eigen figuur (de beste paren eerst), en een schilderij met evenveel mensen als er voor de camera staan, krijgt voorrang. Om flikkeren te vermijden wordt de score over een paar frames uitgemiddeld.
+Armen tellen dubbel, want die zeggen het meest over een pose. Een figuur in spiegelbeeld telt ook. Bij een groep krijgt elke persoon een eigen figuur (de beste paren eerst), en een schilderij met evenveel mensen als er voor de camera staan, krijgt voorrang. Om flikkeren te vermijden wisselt het schilderij rustig (`public/js/wisselaar.js`). De scores worden uitgemiddeld over ongeveer een halve seconde, gemeten in tijd en niet in frames, zodat een trage laptop hetzelfde doet als een snelle. Een ander schilderij neemt pas over als het 1,2 seconde lang duidelijk beter scoort (minstens 4 procentpunten), en een nieuw schilderij blijft minstens 2,5 seconden staan.
 
-De naam van een houding (staand, rechtop, zittend, een arm omhoog, handen aan het hoofd, armen gespreid, wijzend, handen samen, liggend…) komt uit eenvoudige regels in `public/js/pose.js`, gemeten in romplengtes.
+De naam van een houding komt uit eenvoudige regels in `public/js/pose.js`, gemeten in romplengtes. Er zijn 18 namen: liggend, knielend, handen aan het hoofd, beide armen omhoog, armen gespreid, een arm omhoog, hand aan het hoofd, armen gekruist, hand in de zij, hand op de borst, wijzend, handen samen, zittend, voorovergebogen, hoofd schuin, staand, rechtop en bovenlijf. De eerste die past, is de naam die je ziet. De namen zijn alleen labels en filters: het zoeken naar een schilderij gebeurt met de getallen hierboven, dus ook houdingen zonder naam vinden een schilderij.
 
 ### 4. Kleuren
 
@@ -100,6 +100,7 @@ Op de Poseer-pagina tekent p5.js het gevonden schilderij als grote pixels (`publ
 - **Je lichaam doet mee**: je hoofd en je handen (MoveNet) worden op de figuur in het schilderij gelegd: je eigen kader wordt op het kader van de figuur geschaald. Daar worden de blokken 2 of 4 keer fijner. Beweeg je je hand, dan schuift de scherpe plek mee. Matcht het schilderij in spiegelbeeld, dan wordt dat ook gespiegeld.
 - **Vloeiend**: de blokgrootte schuift in de tijd naar het doel (niet per beeld), zodat het overal ongeveer een seconde duurt. Er wordt alleen opnieuw getekend als er iets verandert.
 - **Knoppen**: *Pixels aan/uit*, en *Download als PNG* (`saveCanvas`).
+- **Ook op Zoeken**: in het detailvenster van elk schilderij zet je met het vakje *pixelversie* hetzelfde pixeldoek aan. Met een schuifje kies je zelf de scherpte, van grof (48 pixels per blok) tot het origineel. Met *Laat het verschijnen* schuift het in 5 seconden van grof naar scherp. Rond de hoofden en handen die MoveNet in het schilderij vond, wordt het eerst scherp. Zo werkt het effect op alle 250 schilderijen, ook zonder camera.
 - p5.js draait in *instance mode*, zodat het niet botst met TensorFlow.js. Het komt van jsDelivr met een vaste versie en een `integrity`-hash. Laadt p5 niet, dan werkt de rest van de pagina gewoon.
 - De rekenregels staan los van p5 in `public/js/pixels.js` en hebben eigen tests (`test/pixels.test.js`).
 
@@ -194,6 +195,7 @@ public/
   index.html, zoeken.html, 404.html, css/stijl.css, icoon.svg
   js/pose.js      houdingen benoemen en omzetten naar getallen (browser, scripts en tests)
   js/match.js     alle figuren tegelijk vergelijken met tf.matMul
+  js/wisselaar.js het schilderij rustig laten wisselen
   js/poseer.js    de posepagina: camera, foto, schilderij, tekenen
   js/zoek.js      zoeken in tags en filters (zonder TensorFlow.js, dus te testen)
   js/zoeken.js    de zoekpagina, kleur zoeken met tensors, detailvenster
@@ -244,6 +246,15 @@ server.js               Express: de pagina's, /api/poses en /webmention
 - [Wikidata Query Service](https://query.wikidata.org) (CC0) en [Wikimedia Commons](https://commons.wikimedia.org) voor de afbeeldingen (publiek domein)
 - [k-means](https://en.wikipedia.org/wiki/K-means_clustering), [CIELAB](https://en.wikipedia.org/wiki/CIELAB_color_space)
 - Lettertypes: [Fraunces](https://fonts.google.com/specimen/Fraunces) en [IBM Plex](https://fonts.google.com/specimen/IBM+Plex+Sans)
+
+## Licentie
+
+De code staat onder de MIT-licentie (zie `LICENSE`). Die geldt niet voor wat van elders komt:
+
+- de schilderijen komen van Wikimedia Commons, waar ze als publiek domein staan;
+- de gegevens over de schilderijen komen van Wikidata (CC0);
+- TensorFlow.js (Apache 2.0) en p5.js (LGPL 2.1) worden van een CDN geladen en houden hun eigen licentie;
+- de lettertypes Fraunces en IBM Plex staan onder de SIL Open Font License.
 
 ## AI
 

@@ -3,6 +3,8 @@ import { maakIndex, zoek, kleurAandelen, houdingenVan, personenTags, MIN_KLEUR }
 import { KLEURNAMEN, VOORBEELD, naarLab, vanHex } from './kleuren.js';
 import { HOUDINGEN, naarPixels } from './pose.js';
 import { KLEUREN, tekenSkelet, tekenLabel, maakKlaar } from './teken.js';
+import { maakPixelDoek } from './pixel-doek.js';
+import { blokGrootte, ONDER, BOVEN, SCHERP } from './pixels.js';
 import { schilderijJsonLd, queryZelfdeMaker, queryFeiten, vraagWikidata, klein, qidUit, queryServiceLink } from './linked-data.js';
 
 const $ = (id) => document.getElementById(id);
@@ -102,9 +104,12 @@ function open(s) {
 
   const img = $('d-beeld');
   img.alt = s.titel;
-  img.onload = tekenLagen;
+  img.onload = () => {
+    tekenLagen();
+    laadPixels();
+  };
   img.src = beeld(s);
-  if (img.complete) tekenLagen();
+  if (img.complete) img.onload();
 
   $('d-palet').replaceChildren(...s.kleuren.map((k) => {
     const blok = document.createElement('span');
@@ -254,7 +259,79 @@ function toonLinkedData(s) {
   }).catch(fout('d-maker-werk'));
 }
 
-$('detail').addEventListener('close', () => sparqlStop?.abort());
+$('detail').addEventListener('close', () => {
+  sparqlStop?.abort();
+  stopSpelen();
+});
+
+// --- Pixelversie met p5.js: zelf de scherpte kiezen ---------------------------------------------------
+let pixelDoek = null;
+let pixelsVan = null;
+let spelen = null;
+
+const grootteBij = (waarde) => blokGrootte(ONDER + (waarde / 100) * (BOVEN - ONDER));
+
+function zetScherpte() {
+  const px = grootteBij(Number($('scherpte').value));
+  $('blokmaat').value = px < SCHERP ? 'origineel' : `blok ${Math.round(px)} px`;
+  pixelDoek?.grootte(px);
+}
+
+function hoofdenEnHanden(s, w, h) {
+  return s.figuren.flatMap((f) => naarPixels(f.punten, w, h).filter((p, i) => [0, 9, 10].includes(i) && p[2] >= 0.3))
+    .map(([x, y]) => [x, y]);
+}
+
+async function laadPixels() {
+  const s = open_s, img = $('d-beeld');
+  if (!pixelDoek || !$('pixel-aan').checked || !s || !img.naturalWidth || pixelsVan === s.id) return;
+  pixelsVan = s.id;
+  stopSpelen();
+  await pixelDoek.schilderij(img);
+  pixelDoek.plekken(hoofdenEnHanden(s, img.naturalWidth, img.naturalHeight));
+  zetScherpte();
+}
+
+function stopSpelen() {
+  if (spelen) cancelAnimationFrame(spelen);
+  spelen = null;
+  $('pixel-speel').textContent = 'Laat het verschijnen';
+}
+
+function speel() {
+  if (spelen) return stopSpelen();
+  const start = performance.now();
+  $('pixel-speel').textContent = 'Stop';
+  const stap = (nu) => {
+    const t = Math.min(1, (nu - start) / 5000);
+    $('scherpte').value = Math.round(t * 100);
+    zetScherpte();
+    if (t < 1) spelen = requestAnimationFrame(stap);
+    else stopSpelen();
+  };
+  spelen = requestAnimationFrame(stap);
+}
+
+function zetPixelsKlaar() {
+  if (!window.p5) {
+    $('pixel-aan').closest('label').hidden = true;
+    return;
+  }
+  $('pixel-aan').onchange = (e) => {
+    const aan = e.target.checked;
+    if (aan && !pixelDoek) pixelDoek = maakPixelDoek($('d-beeld').parentElement);
+    pixelDoek.aan(aan);
+    $('pixel-paneel').hidden = !aan;
+    if (aan) laadPixels();
+    else stopSpelen();
+  };
+  $('scherpte').oninput = () => {
+    stopSpelen();
+    zetScherpte();
+  };
+  $('pixel-speel').onclick = speel;
+  $('pixel-png').onclick = () => pixelDoek?.bewaar(`${open_s?.id ?? 'schilderij'}-pixels`);
+}
 
 function tekenLagen() {
   const s = open_s, img = $('d-beeld');
@@ -395,10 +472,13 @@ function bouwFilters() {
   };
 
   $('sluit').onclick = () => $('detail').close();
-  $('detail').onclick = (e) => e.target === $('detail') && $('detail').close();
+  $('detail').onclick = (e) => {
+    if (e.target === $('detail')) $('detail').close();
+  };
   $('detail').onclose = bewaarInAdres;
   $('toon-figuren').onchange = tekenLagen;
   $('toon-voorwerpen').onchange = tekenLagen;
+  zetPixelsKlaar();
 }
 
 function leesAdres() {

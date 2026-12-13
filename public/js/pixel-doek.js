@@ -22,6 +22,7 @@ export function maakPixelDoek(ouder) {
       p.pixelDensity(1);
       p.noStroke();
       p.frameRate(30);
+      canvas.elt.toggleAttribute('hidden', !aan);
       klaarMetSetup();
     };
 
@@ -69,6 +70,9 @@ export function maakPixelDoek(ouder) {
     },
     score(score) {
       doel = blokGrootte(score);
+    },
+    grootte(px) {
+      doel = px;
     },
     plekken(lijst) {
       plekken = lijst;

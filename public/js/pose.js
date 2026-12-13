@@ -88,11 +88,17 @@ export function score(som, gedeeld, getoond) {
 
 // --- Een naam voor de houding ---------------------------------------------------------------
 export const HOUDINGEN = [
-  'liggend', 'handen aan het hoofd', 'beide armen omhoog', 'armen gespreid', 'een arm omhoog', 'wijzend',
-  'handen samen', 'zittend', 'voorovergebogen', 'staand', 'rechtop', 'bovenlijf',
+  'liggend', 'knielend', 'handen aan het hoofd', 'beide armen omhoog', 'armen gespreid', 'een arm omhoog',
+  'hand aan het hoofd', 'armen gekruist', 'hand in de zij', 'hand op de borst', 'wijzend', 'handen samen',
+  'zittend', 'voorovergebogen', 'hoofd schuin', 'staand', 'rechtop', 'bovenlijf',
 ];
 
 const hoekMetVerticaal = (a, b) => Math.abs(Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI);
+const hoek = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+const hoekVerschil = (a, b) => {
+  const d = Math.abs(a - b) % 180;
+  return Math.min(d, 180 - d);
+};
 
 export function houdingNamen(kp) {
   if (!gezien(kp, LS) || !gezien(kp, RS)) return [];
@@ -123,7 +129,8 @@ export function houdingNamen(kp) {
   const bijHoofd = (w) => gezien(kp, w) && gezien(kp, NEUS) && afstand(kp[w], kp[NEUS]) < 0.5 * romp;
   const handenAanHoofd = bijHoofd(LW) && bijHoofd(RW);
   if (handenAanHoofd) namen.add('handen aan het hoofd');
-  const links = !handenAanHoofd && armOmhoog(LS, LW), rechts = !handenAanHoofd && armOmhoog(RS, RW);
+  if (!handenAanHoofd && (bijHoofd(LW) || bijHoofd(RW))) namen.add('hand aan het hoofd');
+  const links = !bijHoofd(LW) && armOmhoog(LS, LW), rechts = !bijHoofd(RW) && armOmhoog(RS, RW);
   if (links && rechts) namen.add('beide armen omhoog');
   const opzijL = armOpzij(LS, LE, LW), opzijR = armOpzij(RS, RE, RW);
   if (opzijL && opzijR) namen.add('armen gespreid');
@@ -132,15 +139,39 @@ export function houdingNamen(kp) {
     namen.add('wijzend');
   }
 
-  if (!handenAanHoofd && gezien(kp, LW) && gezien(kp, RW) && afstand(kp[LW], kp[RW]) < 0.3 * romp &&
-      (!heup || kp[LW][1] < heup[1])) {
-    namen.add('handen samen');
-  }
+  const breedte = afstand(kp[LS], kp[RS]);
+  const opRomp = (w) => gezien(kp, w) && kp[w][1] > kp[LS][1] - 0.1 * romp && kp[w][1] > kp[RS][1] - 0.1 * romp &&
+    (!heup || kp[w][1] < heup[1]);
+  const overkant = (w, s) => (kp[w][0] - schouder[0]) * (kp[s][0] - schouder[0]) > 0 &&
+    Math.abs(kp[w][0] - schouder[0]) > 0.15 * breedte;
+  const gekruist = !handenAanHoofd && opRomp(LW) && opRomp(RW) && overkant(LW, RS) && overkant(RW, LS);
+  if (gekruist) namen.add('armen gekruist');
+
+  const inDeZij = (s, e, w, h) => heup && gezien(kp, e) && gezien(kp, w) && gezien(kp, h) &&
+    afstand(kp[w], kp[h]) < 0.4 * romp &&
+    Math.abs(kp[e][0] - schouder[0]) > Math.abs(kp[s][0] - schouder[0]) + 0.25 * romp;
+  if (inDeZij(LS, LE, LW, LH) || inDeZij(RS, RE, RW, RH)) namen.add('hand in de zij');
+
+  const samen = !handenAanHoofd && !gekruist && gezien(kp, LW) && gezien(kp, RW) &&
+    afstand(kp[LW], kp[RW]) < 0.3 * romp && (!heup || kp[LW][1] < heup[1]);
+  if (samen) namen.add('handen samen');
+
+  const borst = heup ? [schouder[0] + (heup[0] - schouder[0]) * 0.3, schouder[1] + (heup[1] - schouder[1]) * 0.3]
+    : [schouder[0], schouder[1] + 0.3 * romp];
+  const opBorst = (w) => gezien(kp, w) && !bijHoofd(w) && afstand(kp[w], borst) < 0.3 * romp;
+  if (!gekruist && !samen && (opBorst(LW) || opBorst(RW))) namen.add('hand op de borst');
+
+  const ogen = gezien(kp, 1) && gezien(kp, 2) && afstand(kp[1], kp[2]) > 0.12 * breedte;
+  if (ogen && hoekVerschil(hoek(kp[2], kp[1]), hoek(kp[RS], kp[LS])) > 20) namen.add('hoofd schuin');
 
   if (heup && rompHoek <= 55) {
     const dij = (h, k) => gezien(kp, h) && gezien(kp, k) &&
       Math.abs(kp[k][1] - kp[h][1]) < 0.6 * Math.abs(kp[k][0] - kp[h][0]) + 0.15 * romp;
-    if (dij(LH, LK) || dij(RH, RK)) namen.add('zittend');
+    const knie = (h, k, a) => gezien(kp, h) && gezien(kp, k) && gezien(kp, a) &&
+      kp[k][1] - kp[h][1] > 0.45 * romp && hoekMetVerticaal(kp[h], kp[k]) < 35 &&
+      Math.abs(kp[a][1] - kp[k][1]) < 0.3 * romp;
+    if (knie(LH, LK, LA) || knie(RH, RK, RA)) namen.add('knielend');
+    else if (dij(LH, LK) || dij(RH, RK)) namen.add('zittend');
     else if (rompHoek > 25) namen.add('voorovergebogen');
     else if ((gezien(kp, LK) || gezien(kp, RK)) && (gezien(kp, LA) || gezien(kp, RA))) namen.add('staand');
   }

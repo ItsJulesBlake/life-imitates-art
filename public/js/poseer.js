@@ -4,6 +4,7 @@ import { Vergelijker } from './match.js';
 import { KLEUREN, tekenSkelet, tekenLabel, maakKlaar } from './teken.js';
 import { maakPixelDoek } from './pixel-doek.js';
 import { scherpePlekken } from './pixels.js';
+import { Wisselaar } from './wisselaar.js';
 
 const tf = window.tf;
 const $ = (id) => document.getElementById(id);
@@ -15,7 +16,7 @@ let vast = false;
 let huidige = null;
 let laatste = null;
 let vastgezet = null;
-const gemiddelde = new Map();
+const wisselaar = new Wisselaar();
 const pixelDoek = window.p5 ? maakPixelDoek($('match-beeld').parentElement) : null;
 
 // --- Opstarten ---------------------------------------------------------------------------------
@@ -132,7 +133,7 @@ function gebruikSchilderij(id) {
 function wissel(nieuweBron) {
   bron = nieuweBron;
   zonder = null;
-  gemiddelde.clear();
+  wisselaar.reset();
   $('leeg').hidden = true;
   $('teller').hidden = false;
   $('vast').disabled = false;
@@ -198,14 +199,9 @@ async function analyseer(bronBeeld, breedte, hoogte) {
   $('m-vergelijk').textContent = `${(t2 - t1).toFixed(1)} ms`;
 }
 
-function kiesBeste(uitslag, afvlakken) {
-  if (!afvlakken) return { ...uitslag[0], ook: uitslag.slice(1, 5) };
-  for (const u of uitslag) {
-    const oud = gemiddelde.get(u.schilderij.id) ?? u.score;
-    gemiddelde.set(u.schilderij.id, oud * 0.8 + u.score * 0.2);
-  }
-  const opVolgorde = [...uitslag].sort((a, b) => gemiddelde.get(b.schilderij.id) - gemiddelde.get(a.schilderij.id));
-  return { ...opVolgorde[0], ook: opVolgorde.slice(1, 5) };
+function kiesBeste(uitslag, camera) {
+  if (!camera) return { ...uitslag[0], ook: uitslag.slice(1, 5) };
+  return wisselaar.kies(uitslag, performance.now());
 }
 
 // --- Tekenen en tonen ----------------------------------------------------------------------------
