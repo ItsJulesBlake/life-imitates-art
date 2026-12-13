@@ -33,7 +33,7 @@ npm start          # http://localhost:3000
 npm test           # tests voor houdingen, pixels, zoeken, poses, webmentions, RSS, ActivityPub en Linked Data
 ```
 
-Omgevingsvariabelen (in Plesk bij *Custom environment variables*, nooit in de code):
+Omgevingsvariabelen in Plesk bij *Custom environment variables*:
 
 | Naam | Waarvoor |
 |---|---|
@@ -218,47 +218,6 @@ JSON-LD met de woordenschat van [schema.org](https://schema.org):
 
 Zo staan de drie vormen van "Linked Data" naast elkaar: microformats2 voor het IndieWeb (webmention), ActivityStreams-JSON-LD voor de fediverse, en schema.org-JSON-LD voor zoekmachines en andere Linked Data.
 
-## Bestanden
-
-```
-public/
-  index.html, zoeken.html, 404.html, css/styles.css, icoon.svg
-  js/pose.js      houdingen benoemen en omzetten naar getallen (browser, scripts en tests)
-  js/match.js     alle figuren tegelijk vergelijken met tf.matMul
-  js/wisselaar.js het schilderij rustig laten wisselen
-  js/poseer.js    de posepagina: camera, foto, schilderij, tekenen
-  js/zoek.js      zoeken in tags en filters (zonder TensorFlow.js, dus te testen)
-  js/zoeken.js    de zoekpagina, kleur zoeken met tensors, detailvenster
-  js/kleuren.js   kleurnamen, hex, CIELAB
-  js/teken.js     stokfiguren en labels op een canvas
-  js/pixels.js    rekenregels voor de pixelversie: blokgrootte, integraalbeeld, scherpe plekken
-  js/pixel-doek.js  de p5.js-schets: het schilderij als pixels op de Poseer-pagina
-  js/data.js      schilderijen.json inladen
-  js/pose-pagina.js  de kopieerknop op een posepagina
-  js/linked-data.js  JSON-LD (schema.org) en live SPARQL naar Wikidata (browser en server)
-  data/schilderijen.json   250 schilderijen met hun tags
-  schilderijen/            de afbeeldingen (900 px en 420 px, webp)
-data/
-  vaste-lijst.json      schilderijen met bekende houdingen die er altijd in moeten
-  handmatig.json        figuren met de hand aangeduid, waar MoveNet niemand vindt
-  kandidaten.json       wat stap 1 van Wikidata haalde
-scripts/
-  haal-schilderijen.js  stap 1: Wikidata en Wikimedia Commons
-  analyseer.js          stap 2: TensorFlow.js in Node
-src/
-  poses.js              een bewaarde pose controleren
-  paginas.js            HTML voor /pose/…, /poses en /webmentions (microformats2, SVG-stokfiguren)
-  webmention.js         endpoint zoeken, versturen, bron lezen met cheerio
-  rss.js                RSS 2.0-feed met de nieuwste poses
-  activitypub.js        ActivityPub: sleutels, HTTP Signatures, actor, Note, WebFinger opzoeken, bezorgen
-  fediverse.js          de routes van @museum: webfinger, actor, inbox, outbox, notes
-  veilig-ophalen.js     fetch die geen interne adressen bezoekt
-  opslag.js, limiet.js  JSON-bestanden bewaren, aantal aanvragen per IP begrenzen
-webmention-site/        de site op het subdomein: de workshoppagina's + een startpagina met webmention.io en mentions.js
-test/                   node --test (ook een test die de echte server start)
-server.js               Express: de pagina's, /api/poses en /webmention
-```
-
 ## Beperkingen
 
 - MoveNet vindt op veel schilderijen niemand: figuren die vervagen, in het donker staan of sterk gestileerd zijn. Die schilderijen vallen af.
@@ -272,9 +231,51 @@ server.js               Express: de pagina's, /api/poses en /webmention
 
 ## Bronnen
 
-- [TensorFlow.js](https://www.tensorflow.org/js) en de [pose-detection-modellen](https://github.com/tensorflow/tfjs-models/tree/master/pose-detection) (MoveNet), [COCO-SSD](https://github.com/tensorflow/tfjs-models/tree/master/coco-ssd), [MobileNet](https://github.com/tensorflow/tfjs-models/tree/master/mobilenet)
-- [Wikidata Query Service](https://query.wikidata.org) (CC0) en [Wikimedia Commons](https://commons.wikimedia.org) voor de afbeeldingen (publiek domein)
-- [k-means](https://en.wikipedia.org/wiki/K-means_clustering), [CIELAB](https://en.wikipedia.org/wiki/CIELAB_color_space)
+### TensorFlow.js en poses
+
+- [TensorFlow.js](https://www.tensorflow.org/js) en de [API-documentatie](https://js.tensorflow.org/api/latest/)
+- [Pose-detection-modellen](https://github.com/tensorflow/tfjs-models/tree/master/pose-detection) (MoveNet MultiPose) en de blogpost [Next-generation pose detection with MoveNet and TensorFlow.js](https://blog.tensorflow.org/2021/05/next-generation-pose-detection-with-movenet-and-tensorflowjs.html)
+- [COCO-SSD](https://github.com/tensorflow/tfjs-models/tree/master/coco-ssd) en [MobileNet](https://github.com/tensorflow/tfjs-models/tree/master/mobilenet) voor de voorwerpen en dieren
+- [getUserMedia](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) (MDN) voor de camera
+- [Cosinusgelijkenis](https://en.wikipedia.org/wiki/Cosine_similarity) voor het vergelijken van houdingen, en [exponentieel gemiddelde](https://en.wikipedia.org/wiki/Exponential_smoothing) voor het rustig wisselen
+
+### Linked Data & SPARQL
+
+- [Wikidata Query Service](https://query.wikidata.org) en de [voorbeeldqueries](https://www.wikidata.org/wiki/Wikidata:SPARQL_query_service/queries/examples)
+- [SPARQL 1.1 Query Language](https://www.w3.org/TR/sparql11-query/) (W3C)
+- [Wikidata-eigenschap P180 "beeldt af"](https://www.wikidata.org/wiki/Property:P180) en de [licentie van Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing) (CC0)
+- [JSON-LD 1.1](https://www.w3.org/TR/json-ld11/) (W3C) en [schema.org/VisualArtwork](https://schema.org/VisualArtwork)
+- [Wikimedia Commons](https://commons.wikimedia.org) voor de afbeeldingen (publiek domein)
+
+### RSS
+
+- [RSS 2.0-specificatie](https://www.rssboard.org/rss-specification) en [Media RSS](https://www.rssboard.org/media-rss) (RSS Advisory Board)
+- [W3C Feed Validation Service](https://validator.w3.org/feed/)
+
+### Webmention
+
+- [Webmention](https://www.w3.org/TR/webmention/) (W3C) en de uitleg op [IndieWeb](https://indieweb.org/Webmention)
+- Microformats: [h-entry](https://microformats.org/wiki/h-entry) en [h-card](https://microformats.org/wiki/h-card)
+- [webmention.io](https://webmention.io) en [webmention.rocks](https://webmention.rocks) om te testen
+
+### ActivityPub
+
+- [ActivityPub](https://www.w3.org/TR/activitypub/) en [Activity Vocabulary](https://www.w3.org/TR/activitystreams-vocabulary/) (W3C)
+- [WebFinger, RFC 7033](https://www.rfc-editor.org/rfc/rfc7033)
+- [HTTP Signatures (draft-cavage-12)](https://datatracker.ietf.org/doc/html/draft-cavage-http-signatures-12)
+- Mastodon-documentatie: [ActivityPub](https://docs.joinmastodon.org/spec/activitypub/) en [Security](https://docs.joinmastodon.org/spec/security/)
+
+### Generative art
+
+- [p5.js](https://p5js.org/) en de [p5.js-referentie](https://p5js.org/reference/)
+- [Summed-area table (integraalbeeld)](https://en.wikipedia.org/wiki/Summed-area_table) voor de blokken
+- [k-means](https://en.wikipedia.org/wiki/K-means_clustering) en [CIELAB](https://en.wikipedia.org/wiki/CIELAB_color_space) voor de kleuren van de schilderijen
+
+### Server, online zetten en toegankelijkheid
+
+- [Node.js](https://nodejs.org), [Express](https://expressjs.com/), [Cheerio](https://cheerio.js.org/) en [sharp](https://sharp.pixelplumbing.com/)
+- [Node.js in Plesk](https://www.plesk.com/kb/docs/node-js/)
+- [WCAG 2.1](https://www.w3.org/TR/WCAG21/) en [axe-core](https://github.com/dequelabs/axe-core) om de toegankelijkheid na te kijken
 - Lettertypes: [Fraunces](https://fonts.google.com/specimen/Fraunces) en [IBM Plex](https://fonts.google.com/specimen/IBM+Plex+Sans)
 
 ## Licentie
